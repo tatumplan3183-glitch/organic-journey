@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snooker Smart Control</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            font-family: Segoe UI;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)), url("https://images.unsplash.com/photo-1611591437281-460bfbe1220a");
+            background-size: cover;
+            color: white;
+            padding: 40px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+        .title {
+            font-size: 34px;
+        }
+
+        .stats {
+            font-size: 18px;
+        }
+
+        /* BUTTON ALL */
+        .actions button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            margin-right: 10px;
+            cursor: pointer;
+            background: #00ffa2;
+        }
+
+        /* GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+            gap: 25px;
+        }
+
+        /* CARD */
+        .card {
+            background: rgba(255,255,255,.07);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        /* TABLE NAME */
+        .table {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        /* TOGGLE BUTTON */
+        .btn-toggle {
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            transition: .3s;
+            width: 120px;
+        }
+
+        /* OFF */
+        .off {
+            background: #444;
+            color: #ccc;
+        }
+
+        /* ON */
+        .on {
+            background: #00ff9c;
+            color: #003;
+            box-shadow: 0 0 10px #00ff9c;
+        }
+
+        /* STATUS */
+        .status {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="title">🎱 Snooker Smart Control</div>
+        <div class="stats">
+            เปิดอยู่ <span id="count">0</span> โต๊ะ
+        </div>
+    </div>
+
+    <!--<div class="actions">
+        <button onclick="allOn()">💡 เปิดไฟทั้งหมด</button>
+        <button onclick="allOff()">🌙 ปิดไฟทั้งหมด</button>
+    </div>-->
+
+    <div class="grid" id="grid"></div>
+
+    <script>
+
+        const tables = [
+            { name: "โต๊ะที่ 1", url: "http://192.168.1.51/api/11/toggle" },
+            { name: "โต๊ะที่ 2", url: "http://192.168.1.51/api/9/toggle" },
+            { name: "โต๊ะที่ 3", url: "http://192.168.1.51/api/12/toggle" },
+            { name: "โต๊ะที่ 4", url: "http://192.168.1.51/api/2/toggle" },
+            { name: "โต๊ะที่ 5", url: "http://192.168.1.51/api/4/toggle" },
+            { name: "โต๊ะที่ 6", url: "http://192.168.1.51/api/1/toggle" },
+            { name: "โต๊ะที่ 7", url: "http://192.168.1.51/api/5/toggle" },
+            { name: "โต๊ะที่ 8", url: "http://192.168.1.51/api/8/toggle" },
+            { name: "โต๊ะที่ 9", url: "http://192.168.1.51/api/8/toggle" },
+            { name: "โต๊ะที่ 10", url: "http://192.168.1.51/api/7/toggle" },
+            { name: "โต๊ะที่ 11", url: "http://192.168.1.51/api/3/toggle" },
+            { name: "โต๊ะที่ 12", url: "http://192.168.1.51/api/10/toggle" },
+            { name: "โต๊ะที่ 13", url: "http://192.168.1.51/api/6/toggle" }
+        ];
+
+        const grid = document.getElementById("grid");
+
+        tables.forEach((t, i) => {
+
+            let card = document.createElement("div");
+            card.className = "card";
+
+            card.innerHTML = `
+            <div class="table">${t.name}</div>
+
+            <button class="btn-toggle off" onclick="toggle(${i}, this)">
+                OFF
+            </button>
+
+            <div class="status">🌙 ปิดไฟ</div>
+        `;
+
+            grid.appendChild(card);
+        });
+
+        function toggle(i, btn) {
+
+            fetch(tables[i].url);
+
+            let isOn = btn.classList.contains("on");
+
+            let status = btn.closest(".card").querySelector(".status");
+
+            if (isOn) {
+                btn.classList.remove("on");
+                btn.classList.add("off");
+                btn.innerText = "OFF";
+                status.innerHTML = "🌙 ปิดไฟ";
+            } else {
+                btn.classList.remove("off");
+                btn.classList.add("on");
+                btn.innerText = "ON";
+                status.innerHTML = "💡 เปิดไฟ";
+            }
+
+            updateCount();
+        }
+
+        function updateCount() {
+            let c = document.querySelectorAll(".btn-toggle.on").length;
+            document.getElementById("count").innerText = c;
+        }
+
+        function allOn() {
+            document.querySelectorAll(".btn-toggle").forEach((btn, i) => {
+                if (!btn.classList.contains("on")) {
+                    toggle(i, btn);
+                }
+            });
+        }
+
+        function allOff() {
+            document.querySelectorAll(".btn-toggle").forEach((btn, i) => {
+                if (btn.classList.contains("on")) {
+                    toggle(i, btn);
+                }
+            });
+        }
+
+    </script>
+
+</body>
+</html>
